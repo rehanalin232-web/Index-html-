@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="sd" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>انوائس ميڪر</title>
+<style>
+:root{--bg:#f6f4ef;--fg:#1c1c1a;--card:#fff;--bd:#d9d5ca;--ac:#0f6e56;--mut:#6b6a63;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171715;--fg:#eeece4;--card:#232321;--bd:#3a3a36;--ac:#3ec9a0;--mut:#a3a199;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Noto Naskh Arabic",Tahoma,Arial,sans-serif;padding:14px}
+.wrap{max-width:560px;margin:auto}
+h1{font-size:22px;margin:4px 0 12px}
+h2{font-size:17px;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+input{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit;font-size:16px}
+.item{border-top:1px dashed var(--bd);padding-top:6px;margin-top:8px}
+.item .row{align-items:end}
+.rm{flex:0 0 40px;padding:10px 0;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--fg);font-size:18px}
+button.main{width:100%;padding:12px;border:0;border-radius:10px;background:var(--ac);color:#fff;font:inherit;font-size:16px;margin-top:10px}
+button.alt{width:100%;padding:12px;border:1px solid var(--ac);border-radius:10px;background:transparent;color:var(--ac);font:inherit;font-size:16px;margin-top:8px}
+.inv{background:#fff;color:#111;border:1px solid #ccc;border-radius:10px;padding:16px}
+.inv h3{margin:0;font-size:22px;color:#0f6e56}
+.inv .meta{display:flex;justify-content:space-between;font-size:14px;margin:8px 0;color:#444}
+.inv table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+.inv th,.inv td{border-bottom:1px solid #ddd;padding:6px 4px;text-align:right}
+.inv th{background:#eef5f2}
+.inv .num{text-align:left;direction:ltr;white-space:nowrap}
+.inv .tot{display:flex;justify-content:space-between;padding:5px 0;font-size:15px}
+.inv .grand{font-size:19px;font-weight:bold;border-top:2px solid #0f6e56;margin-top:4px;padding-top:8px}
+.note{font-size:12.5px;color:var(--mut);margin:6px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>انوائس ميڪر</h1>
+
+<div class="card">
+<h2>بنيادي معلومات</h2>
+<label>توهان جو / دڪان جو نالو</label><input id="me">
+<div class="row">
+<div><label>گراهڪ جو نالو</label><input id="cu"></div>
+<div><label>انوائس نمبر</label><input id="no" value="001"></div>
+</div>
+<label>تاريخ</label><input id="dt" type="date">
+</div>
+
+<div class="card">
+<h2>سامان</h2>
+<div id="items"></div>
+<button class="alt" id="add">+ نئين لائين</button>
+<label>رعايت (رقم)</label><input id="ds" type="number" inputmode="decimal">
+</div>
+
+<div class="card">
+<h2>انوائس</h2>
+<div class="inv" id="inv"></div>
+<button class="main" id="cp">ٽيڪسٽ ڪاپي ڪريو</button>
+<p class="note">تصوير لاءِ انوائس جو اسڪرين شاٽ وٺو ۽ واٽس ايپ تي موڪليو.</p>
+</div>
+</div>
+<p style="max-width:560px;margin:16px auto 0;text-align:center;font-size:13px;opacity:.7">ٺاهيندڙ: QAZI CREATIONS<br>آرڊر لاءِ واٽس ايپ: <span dir="ltr">0307-3357284</span><br><a href="https://www.facebook.com/share/1D1E9YZWXn/" target="_blank" rel="noopener" style="color:inherit">فيسبڪ پيج</a></p>
+<script>
+var $=function(i){return document.getElementById(i)};
+var items=[{n:"",q:1,p:0}];
+function fmt(v){return Math.round(v*100)/100}
+function el(t,txt,cls){var e=document.createElement(t);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e}
+try{var sv=localStorage.getItem("inv_me");if(sv)$("me").value=sv}catch(e){}
+var d=new Date();$("dt").value=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
+
+function drawForm(){
+  var box=$("items");box.innerHTML="";
+  items.forEach(function(it,i){
+    var w=el("div","","item"),r=el("div","","row");
+    var a=document.createElement("div"),b=document.createElement("div"),c=document.createElement("div");
+    a.style.flex="2";
+    a.appendChild(el("label","شيءِ"));var ni=document.createElement("input");ni.value=it.n;ni.oninput=function(){it.n=ni.value;drawInv()};a.appendChild(ni);
+    b.appendChild(el("label","تعداد"));var qi=document.createElement("input");qi.type="number";qi.inputMode="decimal";qi.value=it.q;qi.oninput=function(){it.q=parseFloat(qi.value)||0;drawInv()};b.appendChild(qi);
+    c.appendChild(el("label","قيمت"));var pi=document.createElement("input");pi.type="number";pi.inputMode="decimal";pi.value=it.p||"";pi.oninput=function(){it.p=parseFloat(pi.value)||0;drawInv()};c.appendChild(pi);
+    var x=el("button","×","rm");x.onclick=function(){items.splice(i,1);if(!items.length)items.push({n:"",q:1,p:0});drawForm();drawInv()};
+    r.appendChild(a);r.appendChild(b);r.appendChild(c);r.appendChild(x);w.appendChild(r);box.appendChild(w);
+  });
+}
+function totals(){
+  var sub=0;items.forEach(function(it){sub+=it.q*it.p});
+  var ds=parseFloat($("ds").value)||0;
+  return{sub:sub,ds:ds,tot:Math.max(0,sub-ds)};
+}
+function drawInv(){
+  var v=$("inv");v.innerHTML="";
+  v.appendChild(el("h3",$("me").value||"توهان جو نالو"));
+  var m=el("div","","meta");
+  m.appendChild(el("span","گراهڪ: "+($("cu").value||"—")));
+  m.appendChild(el("span","انوائس # "+$("no").value));
+  v.appendChild(m);
+  v.appendChild(el("div","تاريخ: "+$("dt").value,"meta"));
+  var t=el("table"),h=el("tr");
+  ["شيءِ","تعداد","قيمت","ڪل"].forEach(function(x){h.appendChild(el("th",x))});t.appendChild(h);
+  items.forEach(function(it){
+    if(!it.n&&!it.p)return;
+    var r=el("tr");r.appendChild(el("td",it.n));
+    r.appendChild(el("td",String(it.q),"num"));r.appendChild(el("td",String(fmt(it.p)),"num"));r.appendChild(el("td",String(fmt(it.q*it.p)),"num"));
+    t.appendChild(r);
+  });
+  v.appendChild(t);
+  var T=totals();
+  function line(a,b,c){var l=el("div","","tot"+(c?" grand":""));l.appendChild(el("span",a));var s=el("span",String(fmt(b)));s.style.direction="ltr";l.appendChild(s);v.appendChild(l)}
+  var sp=el("div");sp.style.height="8px";v.appendChild(sp);
+  line("ذيلي ڪل",T.sub);
+  if(T.ds)line("رعايت",T.ds);
+  line("ڪل رقم",T.tot,true);
+  try{localStorage.setItem("inv_me",$("me").value)}catch(e){}
+}
+$("add").onclick=function(){items.push({n:"",q:1,p:0});drawForm()};
+["me","cu","no","dt","ds"].forEach(function(i){$(i).oninput=drawInv});
+$("cp").onclick=function(){
+  var T=totals(),s=($("me").value||"انوائس")+"\nانوائس # "+$("no").value+"\nگراهڪ: "+$("cu").value+"\nتاريخ: "+$("dt").value+"\n";
+  items.forEach(function(it){if(it.n||it.p)s+="\n"+it.n+" × "+it.q+" = "+fmt(it.q*it.p)});
+  if(T.ds)s+="\nرعايت: "+fmt(T.ds);
+  s+="\n\nڪل رقم: "+fmt(T.tot);
+  var b=$("cp");
+  try{navigator.clipboard.writeText(s).then(function(){b.textContent="ڪاپي ٿي ويو ✓"},function(){b.textContent="ڪاپي نه ٿيو، اسڪرين شاٽ وٺو"})}catch(e){b.textContent="ڪاپي نه ٿيو، اسڪرين شاٽ وٺو"}
+  setTimeout(function(){b.textContent="ٽيڪسٽ ڪاپي ڪريو"},2500);
+};
+drawForm();drawInv();
+</script>
+</body>
+</html>

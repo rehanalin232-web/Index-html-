@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="sd" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تاريخ ڪنورٽر</title>
+<style>
+:root{--bg:#f6f4ef;--fg:#1c1c1a;--card:#fff;--bd:#d9d5ca;--ac:#0f6e56;--mut:#6b6a63;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171715;--fg:#eeece4;--card:#232321;--bd:#3a3a36;--ac:#3ec9a0;--mut:#a3a199;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Noto Naskh Arabic",Tahoma,Arial,sans-serif;padding:14px}
+.wrap{max-width:520px;margin:auto}
+h1{font-size:22px;margin:4px 0 12px}
+h2{font-size:17px;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+label{display:block;font-size:13px;color:var(--mut);margin:6px 0 3px}
+input,select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit;font-size:16px}
+.out{margin-top:12px;padding:12px;border-radius:10px;background:var(--bg);border:1px dashed var(--ac);font-size:20px;line-height:1.7;text-align:center;min-height:50px}
+.today{font-size:19px;line-height:1.8;text-align:center}
+.note{font-size:13px;color:var(--mut);margin:6px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>تاريخ ڪنورٽر</h1>
+
+<div class="card">
+<h2>اڄ</h2>
+<div class="today" id="today"></div>
+<label>چنڊ جي حساب ۾ فرق</label>
+<select id="off">
+<option value="-1" selected>پاڪستان (سعودي کان هڪ ڏينهن پوئتي)</option>
+<option value="0">سعودي (ام القريٰ)</option>
+<option value="1">هڪ ڏينهن اڳتي</option>
+</select>
+<p class="note">هجري تاريخ چنڊ ڏسڻ تي ٻڌل آهي، تنهن ڪري هڪ ڏينهن جو فرق ٿي سگهي ٿو. پنهنجي علائقي موجب مٿي چونڊيو.</p>
+</div>
+
+<div class="card">
+<h2>انگريزي کان هجري</h2>
+<div class="row">
+<div><label>ڏينهن</label><input id="gd" type="number" inputmode="numeric" min="1" max="31"></div>
+<div><label>مهينو</label><select id="gm"></select></div>
+<div><label>سال</label><input id="gy" type="number" inputmode="numeric"></div>
+</div>
+<div class="out" id="o1"></div>
+</div>
+
+<div class="card">
+<h2>هجري کان انگريزي</h2>
+<div class="row">
+<div><label>ڏينهن</label><input id="hd" type="number" inputmode="numeric" min="1" max="30"></div>
+<div><label>مهينو</label><select id="hm"></select></div>
+<div><label>سال</label><input id="hy" type="number" inputmode="numeric"></div>
+</div>
+<div class="out" id="o2"></div>
+</div>
+</div>
+<p style="max-width:520px;margin:16px auto 0;text-align:center;font-size:13px;opacity:.7">ٺاهيندڙ: QAZI CREATIONS<br>آرڊر لاءِ واٽس ايپ: <span dir="ltr">0307-3357284</span><br><a href="https://www.facebook.com/share/1D1E9YZWXn/" target="_blank" rel="noopener" style="color:inherit">فيسبڪ پيج</a></p>
+<script>
+var GM=["جنوري","فيبروري","مارچ","اپريل","مئي","جون","جولاءِ","آگسٽ","سيپٽمبر","آڪٽوبر","نومبر","ڊسمبر"];
+var HM=["محرم","صفر","ربيع الاول","ربيع الثاني","جمادي الاول","جمادي الثاني","رجب","شعبان","رمضان","شوال","ذوالقعدہ","ذوالحج"];
+var WD=["آچر","سومر","اڱارو","اربع","خميس","جمعو","ڇنڇر"];
+var $=function(i){return document.getElementById(i)};
+var fmt=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{day:"numeric",month:"numeric",year:"numeric",timeZone:"UTC"});
+function off(){return +$("off").value}
+function hij(date){
+  var d=new Date(date.getTime()+off()*864e5),r={};
+  fmt.formatToParts(d).forEach(function(p){if(p.type==="day"||p.type==="month"||p.type==="year")r[p.type]=parseInt(p.value,10)});
+  return r;
+}
+function utc(y,m,d){var t=new Date(Date.UTC(2000,m-1,d));t.setUTCFullYear(y);return t}
+function gtxt(d){return WD[d.getUTCDay()]+"، "+d.getUTCDate()+" "+GM[d.getUTCMonth()]+" "+d.getUTCFullYear()}
+function htxt(h,d){return WD[d.getUTCDay()]+"، "+h.day+" "+HM[h.month-1]+" "+h.year+" هجري"}
+GM.forEach(function(n,i){$("gm").add(new Option(n,i+1))});
+HM.forEach(function(n,i){$("hm").add(new Option(n,i+1))});
+function toH(){
+  var y=+$("gy").value,m=+$("gm").value,d=+$("gd").value;
+  if(!y||!d){$("o1").textContent="";return}
+  var g=utc(y,m,d);
+  if(g.getUTCMonth()!==m-1){$("o1").textContent="غلط تاريخ";return}
+  $("o1").textContent=htxt(hij(g),g);
+}
+function toG(){
+  var y=+$("hy").value,m=+$("hm").value,d=+$("hd").value;
+  if(!y||!d){$("o2").textContent="";return}
+  var est=Math.round((y-1)*354.36667+(m-1)*29.53059+(d-1))*864e5+Date.UTC(622,6,16);
+  var base=new Date(est),found=null;
+  for(var k=-45;k<=45&&!found;k++){
+    var c=new Date(base.getTime()+k*864e5),h=hij(c);
+    if(h.year===y&&h.month===m&&h.day===d)found=c;
+  }
+  $("o2").textContent=found?gtxt(found):"هي تاريخ نه ملي";
+}
+function today(){
+  var n=new Date(),g=new Date(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()));
+  $("today").innerHTML=gtxt(g)+"<br>"+htxt(hij(g),g);
+  return g;
+}
+var g0=today();
+$("gd").value=g0.getUTCDate();$("gm").value=g0.getUTCMonth()+1;$("gy").value=g0.getUTCFullYear();
+var h0=hij(g0);$("hd").value=h0.day;$("hm").value=h0.month;$("hy").value=h0.year;
+["gd","gm","gy"].forEach(function(i){$(i).oninput=toH});
+["hd","hm","hy"].forEach(function(i){$(i).oninput=toG});
+$("off").onchange=function(){today();toH();toG()};
+toH();toG();
+</script>
+</body>
+</html>
